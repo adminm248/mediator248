@@ -4,8 +4,8 @@
   "scripts": {
     "dev": "pnpm --parallel -r dev",
     "build": "pnpm -r build",
-    "api": "pnpm --filter api dev",
-    "web": "pnpm --filter web dev",
-    "landing": "pnpm --filter landing dev"
+    "api": "pnpm --filter @mediator/api dev",
+    "web": "pnpm --filter @mediator/web dev",
+    "landing": "pnpm --filter @mediator/landing dev"
   }
 }

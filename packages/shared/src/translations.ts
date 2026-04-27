@@ -250,6 +250,7 @@ export const translations = {
     kz: "Жақын арада сізге хабарласамыз",
   },
   modalClose: { ru: "Закрыть", kz: "Жабу" },
+  modalError: { ru: "Ошибка отправки. Попробуйте позже.", kz: "Жіберу қатесі. Кейінірек көріңіз." },
 
   // CheckDebtorModal
   debtorStep1Title: {

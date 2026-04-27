@@ -14,7 +14,8 @@ import FinalCTA from '../components/FinalCTA.astro';
 import Footer from '../components/Footer.astro';
 
 const lang = 'kz';
-const webUrl = import.meta.env.PUBLIC_WEB_URL || 'http://localhost:3001';
+const webUrl = import.meta.env.PUBLIC_WEB_URL;
+if (!webUrl) throw new Error('PUBLIC_WEB_URL env variable is required for build');
 ---
 
 <BaseLayout

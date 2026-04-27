@@ -117,7 +117,7 @@ async function getDebtorInfo(iin, fio = '') {
           return list;
         });
 
-        tableData.details = detailsList.length === 1 ? detailsList[0] : detailsList;
+        tableData.details = detailsList;
 
         await page.evaluate(() => {
           const allDetails = document.querySelectorAll('#debtor-detail');

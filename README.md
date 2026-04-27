@@ -16,11 +16,30 @@ mediator_monorepo/
 └── pnpm-workspace.yaml
 ```
 
+## Требования
+
+- Node.js >= 18
+- pnpm >= 9 (`npm install -g pnpm`)
+- Python 3.x (для `aisoip_parser.py` в apps/api)
+- Playwright браузеры: после `pnpm install` выполнить:
+  ```bash
+  pnpm --filter @mediator/api exec playwright install chromium
+  ```
+
 ## Быстрый старт
 
 ```bash
 # Установить зависимости
 pnpm install
+
+# Установить браузеры для Playwright
+pnpm --filter @mediator/api exec playwright install chromium
+
+# Создать .env файлы для каждого приложения
+cp .env.example apps/api/.env
+cp .env.example apps/web/.env.local
+cp .env.example apps/landing/.env
+# Заполнить реальными значениями
 
 # Запустить все три сервиса одновременно
 pnpm dev
@@ -36,26 +55,23 @@ pnpm build
 
 ## Переменные окружения
 
-Скопировать `.env.example` в нужные места и заполнить значениями:
-
-| Файл | Переменные |
-|------|-----------|
-| `apps/api/.env` | `PORT`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_IDS` |
-| `apps/web/.env.local` | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_LANDING_URL`, `NEXT_PUBLIC_SHEETS_WEBAPP_URL` |
-| `apps/landing/.env` | `PUBLIC_WEB_URL` |
-
-```bash
-cp .env.example apps/api/.env
-# Заполнить apps/api/.env реальными токенами Telegram
-```
+| Файл | Переменная | Описание |
+|------|-----------|----------|
+| `apps/api/.env` | `PORT` | Порт API (по умолчанию 3000) |
+| `apps/api/.env` | `TELEGRAM_BOT_TOKEN` | Токен Telegram-бота для лидов |
+| `apps/api/.env` | `TELEGRAM_CHAT_IDS` | ID чатов через запятую |
+| `apps/web/.env.local` | `API_URL` | URL Express API (серверная переменная, без NEXT_PUBLIC_) |
+| `apps/web/.env.local` | `NEXT_PUBLIC_LANDING_URL` | URL Astro лендинга |
+| `apps/web/.env.local` | `NEXT_PUBLIC_SHEETS_WEBAPP_URL` | Google Sheets webhook URL (устаревший, лиды теперь через `/api/lead`) |
+| `apps/landing/.env` | `PUBLIC_WEB_URL` | URL Next.js приложения — **обязательно**, сборка упадёт без него |
 
 ## API эндпоинты (порт 3000)
 
 | Метод | Путь | Описание |
 |-------|------|----------|
 | GET | `/health` | Проверка работоспособности |
-| GET | `/debtor?iin=...` | Поиск должника по ИИН (лимит: 10 req/min) |
-| POST | `/lead` | Отправка лида в Telegram |
+| GET | `/debtor?iin=...` | Поиск должника по ИИН (лимит: 10 req/min, ИИН должен быть 12 цифр) |
+| POST | `/lead` | Отправка лида в Telegram (лимит: 5 req/min) |
 
 ## Архитектура
 

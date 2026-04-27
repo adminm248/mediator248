@@ -47,6 +47,17 @@ const debtorLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+const leadLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+});
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 async function sendTelegram(text) {
   const results = await Promise.all(
     CHAT_IDS.map(chatId =>
@@ -65,12 +76,16 @@ app.get('/debtor', debtorLimiter, async (req, res) => {
     return res.status(400).json({ status: 'error', message: 'iin parameter is required' });
   }
 
+  if (!/^\d{12}$/.test(iin)) {
+    return res.status(400).json({ status: 'error', message: 'iin must be exactly 12 digits' });
+  }
+
   res.set('Cache-Control', 'no-store');
   const result = await getDebtorInfo(iin, fio);
   res.json(result);
 });
 
-app.post('/lead', async (req, res) => {
+app.post('/lead', leadLimiter, async (req, res) => {
   const { iin, fio, phone } = req.body;
 
   if (!iin && !fio && !phone) {
@@ -82,9 +97,9 @@ app.post('/lead', async (req, res) => {
   }
 
   const lines = ['<b>Новая заявка</b>'];
-  if (fio)   lines.push(`👤 ФИО: ${fio}`);
-  if (iin)   lines.push(`🪪 ИИН: ${iin}`);
-  if (phone) lines.push(`📞 Телефон: ${phone}`);
+  if (fio)   lines.push(`👤 ФИО: ${escapeHtml(fio)}`);
+  if (iin)   lines.push(`🪪 ИИН: ${escapeHtml(iin)}`);
+  if (phone) lines.push(`📞 Телефон: ${escapeHtml(phone)}`);
 
   try {
     await sendTelegram(lines.join('\n'));
@@ -97,7 +112,7 @@ app.post('/lead', async (req, res) => {
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
 app.use((err, _req, res, _next) => {
-  res.status(400).json({ status: 'error', message: err.message });
+  res.status(500).json({ status: 'error', message: err.message });
 });
 
 app.listen(PORT, () => {

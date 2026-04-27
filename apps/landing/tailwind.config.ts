@@ -66,6 +66,10 @@ export default {
         "card-hover": "var(--shadow-card-hover)",
       },
       keyframes: {
+        "fade-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
         "fade-up": {
           from: { opacity: "0", transform: "translateY(20px)" },
           to: { opacity: "1", transform: "translateY(0)" },
@@ -84,6 +88,7 @@ export default {
         },
       },
       animation: {
+        "fade-in": "fade-in 0.6s ease-out forwards",
         "fade-up": "fade-up 0.6s ease-out forwards",
         "marquee": "marquee 30s linear infinite",
         "pulse-glow": "pulse-glow 2.5s ease-in-out infinite",

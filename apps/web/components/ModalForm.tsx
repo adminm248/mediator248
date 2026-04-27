@@ -12,8 +12,6 @@ import { Input } from "@/components/ui/input";
 import { CheckCircle, Loader2 } from "lucide-react";
 import { useLang } from "@/app/i18n/LanguageContext";
 
-const SCRIPT_URL = process.env.NEXT_PUBLIC_SHEETS_WEBAPP_URL ?? "";
-
 interface ModalFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -24,21 +22,24 @@ const ModalForm = ({ open, onOpenChange, target }: ModalFormProps) => {
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const { t } = useLang();
 
   const handleSubmit = async () => {
     if (!name || !phone) return;
     setLoading(true);
+    setError("");
     try {
-      const body = new URLSearchParams({ name, phone, page: target });
-      await fetch(SCRIPT_URL, {
+      const res = await fetch("/api/lead", {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-        body: body.toString(),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fio: name, phone, source: target }),
       });
+      if (!res.ok) throw new Error("server error");
       setSubmitted(true);
+    } catch {
+      setError(t("modalError"));
     } finally {
       setLoading(false);
     }
@@ -51,7 +52,7 @@ const ModalForm = ({ open, onOpenChange, target }: ModalFormProps) => {
         setSubmitted(false);
         setName("");
         setPhone("");
-        setCode("");
+        setError("");
       }, 300);
   };
 
@@ -78,13 +79,7 @@ const ModalForm = ({ open, onOpenChange, target }: ModalFormProps) => {
               onChange={(e) => setPhone(e.target.value)}
               type="tel"
             />
-            <Input
-              placeholder={t("modalCodePlaceholder")}
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-              inputMode="numeric"
-              maxLength={6}
-            />
+            {error && <p className="text-sm text-red-500">{error}</p>}
             <Button
               variant="accent"
               className="w-full"

@@ -52,11 +52,12 @@ const CheckDebtorModal = ({ open, onOpenChange }: CheckDebtorModalProps) => {
     setLoading(true);
     const selected = selectedIdx !== null ? results[selectedIdx] : null;
     try {
-      await fetch("/api/lead", {
+      const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ iin, fio: selected?.debtor ?? "", phone }),
       });
+      if (!res.ok) throw new Error("server error");
       setStep(4);
     } catch {
       setError("Ошибка отправки. Попробуйте позже.");
