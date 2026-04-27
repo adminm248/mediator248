@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { t } from '@mediator/shared';
 import type { Lang } from '@mediator/shared';
 import footerImage from '../assets/card.png';
@@ -25,10 +26,11 @@ const { lang, webUrl = 'http://localhost:3001' } = Astro.props;
           <h2 class="text-xl font-bold">{t('finalTitle', lang)}</h2>
           <p class="text-sm text-primary-foreground/80">{t('finalDesc', lang)}</p>
         </div>
-        <img
-          src={footerImage.src}
+        <Image
+          src={footerImage}
           alt=""
           class="w-[140px] -rotate-[13.76deg] drop-shadow-xl"
+          loading="lazy"
         />
       </div>
       <a
@@ -55,9 +57,10 @@ const { lang, webUrl = 'http://localhost:3001' } = Astro.props;
   </div>
 
   <!-- DESKTOP IMAGE -->
-  <img
-    src={footerImage.src}
+  <Image
+    src={footerImage}
     alt=""
     class="hidden md:block absolute right-[calc((100vw-1200px)/2)] bottom-[-100px] w-[450px] pointer-events-none -rotate-[13.76deg] drop-shadow-2xl"
+    loading="lazy"
   />
 </section>

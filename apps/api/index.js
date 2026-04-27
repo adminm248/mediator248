@@ -65,6 +65,7 @@ app.get('/debtor', debtorLimiter, async (req, res) => {
     return res.status(400).json({ status: 'error', message: 'iin parameter is required' });
   }
 
+  res.set('Cache-Control', 'no-store');
   const result = await getDebtorInfo(iin, fio);
   res.json(result);
 });

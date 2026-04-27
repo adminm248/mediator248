@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { t } from '@mediator/shared';
 import type { Lang } from '@mediator/shared';
 import heroScreen from '../assets/phone.png';
@@ -35,7 +36,6 @@ const stats = [
   { value: t('statSuccessValue', lang), label: t('statSuccessLabel', lang), icon: 'users' },
 ];
 
-const notifSrc = lang === 'kz' ? notificationImgKk.src : notificationImg.src;
 ---
 
 <section id="hero" class="relative pt-16 overflow-hidden">
@@ -81,16 +81,18 @@ const notifSrc = lang === 'kz' ? notificationImgKk.src : notificationImg.src;
       </div>
 
       <div class="phone-wrap relative max-w-md mx-auto mt-10">
-        <img
-          src={heroScreen.src}
+        <Image
+          src={heroScreen}
           alt="iPhone"
           class="w-full rounded-2xl shadow-2xl shadow-accent/10 border border-border/30 relative z-10"
+          loading="eager"
         />
         <div class="phone-screen absolute z-20 overflow-hidden pointer-events-none">
-          <img
-            src={notifSrc}
+          <Image
+            src={lang === 'kz' ? notificationImgKk : notificationImg}
             alt={t('heroImgAlt', lang)}
             class="hero-notif absolute left-1/2"
+            loading="eager"
           />
         </div>
       </div>
