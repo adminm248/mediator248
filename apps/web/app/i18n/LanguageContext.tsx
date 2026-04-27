@@ -18,7 +18,7 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | null>(null);
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [lang, setLangState] = useState<Lang>("kz");
+  const [lang, setLangState] = useState<Lang>("ru");
 
   useEffect(() => {
     const saved = localStorage.getItem("lang") as Lang | null;

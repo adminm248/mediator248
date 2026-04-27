@@ -16,7 +16,7 @@ function httpsPost(url, body) {
     }, res => {
       let raw = '';
       res.on('data', chunk => raw += chunk);
-      res.on('end', () => resolve(JSON.parse(raw)));
+      res.on('end', () => { try { resolve(JSON.parse(raw)); } catch (e) { reject(e); } });
     });
     req.on('error', reject);
     req.write(data);
@@ -82,6 +82,7 @@ app.get('/debtor', debtorLimiter, async (req, res) => {
 
   res.set('Cache-Control', 'no-store');
   const result = await getDebtorInfo(iin, fio);
+  if (result.status === 'error') return res.status(500).json(result);
   res.json(result);
 });
 

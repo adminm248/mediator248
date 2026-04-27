@@ -69,6 +69,8 @@ async function getDebtorInfo(iin, fio = '') {
         };
       }, i);
 
+      tableData.details = [];
+
       const hasLink = await page.evaluate(
         (idx) => !!document.querySelectorAll('.v-data-table__tbody tr')[idx]?.querySelector('td:first-child span.link'),
         i

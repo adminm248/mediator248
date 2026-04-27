@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import ModalForm from "@/components/ModalForm";
 import CheckDebtorModal from "@/components/CheckDebtorModal";
@@ -8,6 +9,13 @@ import CheckDebtorModal from "@/components/CheckDebtorModal";
 export default function MainApp() {
   const [modalOpen, setModalOpen] = useState(false);
   const [checkOpen, setCheckOpen] = useState(false);
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const action = searchParams.get("action");
+    if (action === "debtor") setCheckOpen(true);
+    else if (action === "modal" || action === "consult") setModalOpen(true);
+  }, [searchParams]);
 
   return (
     <>
