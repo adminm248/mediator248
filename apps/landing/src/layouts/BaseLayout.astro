@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  lang?: 'ru' | 'kz';
+}
+
+const {
+  title = 'Mediator248 — Законное снятие ареста со счетов',
+  description = 'Подготовим возражение, направим нотариусу или ЧСИ и дадим пошаговые инструкции — без поездок и бюрократии',
+  ogImage = '/favicon.png',
+  lang = 'ru',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang={lang === 'kz' ? 'kk' : 'ru'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+
+    <!-- Font preload -->
+    <link rel="preload" href="/fonts/Literal-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Literal-Bold.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- OG tags -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
+    <meta property="og:locale" content={lang === 'kz' ? 'kk_KZ' : 'ru_RU'} />
+
+    <!-- Twitter card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(ogImage, Astro.site)} />
+
+    <!-- JSON-LD: LegalService -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "LegalService",
+        "name": "Mediator248",
+        "description": "Сервис сопровождения снятия ареста и контроля исполнительного производства",
+        "url": "https://mediator248.kz",
+        "areaServed": "KZ",
+        "serviceType": "Снятие ареста со счетов",
+        "priceRange": "10000 KZT",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Алматы",
+          "addressCountry": "KZ"
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "availableLanguage": ["Russian", "Kazakh"],
+          "email": "info@mediator248.kz"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

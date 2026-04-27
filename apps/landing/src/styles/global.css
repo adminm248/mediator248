@@ -1,0 +1,118 @@
+@font-face {
+  font-family: "Literal";
+  src: url("/fonts/Literal-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Literal";
+  src: url("/fonts/Literal-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Literal";
+  src: url("/fonts/Literal-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 216 28% 23%;
+    overflow-x: hidden;
+    --card: 0 0% 100%;
+    --card-foreground: 216 28% 23%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 28% 23%;
+    --primary: 214 55% 23%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 214 55% 23%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 215 74% 41%;
+    --accent-foreground: 214 55% 15%;
+    --cta: 215 74% 41%;
+    --cta-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 195 100% 50%;
+    --radius: 0.75rem;
+    --surface: 220 20% 97%;
+    --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
+    --shadow-card-hover: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Literal", system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+@layer utilities {
+  .text-gradient-primary {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(0, 0%, 92%) 0%, hsl(214, 45%, 32%) 100%);
+  }
+}
+
+@keyframes cta-glow {
+  0%, 100% { box-shadow: 0 0 0 0 hsla(25, 95%, 53%, 0); }
+  40% { box-shadow: 0 0 0 8px hsla(25, 95%, 53%, 0.25); }
+  80%, 100% { box-shadow: 0 0 0 16px hsla(25, 95%, 53%, 0); }
+}
+
+@keyframes notificationLoop {
+  0% { opacity: 0; transform: translate3d(-50%, 35%, 0); }
+  15% { opacity: 1; transform: translate3d(-50%, 0, 0); }
+  55% { opacity: 1; transform: translate3d(-50%, 0, 0); }
+  75% { opacity: 0; transform: translate3d(-160%, 0, 0); }
+  100% { opacity: 0; transform: translate3d(-160%, 0, 0); }
+}
+
+.phone-wrap {
+  position: relative;
+}
+
+.phone-screen {
+  top: 50%;
+  left: 26%;
+  right: 26%;
+  bottom: 12%;
+  border-radius: 30px;
+  max-width: 260px;
+}
+
+.hero-notif {
+  top: 18%;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  width: min(260px, 86%);
+  filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.18));
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  animation: notificationLoop 5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}

@@ -1,0 +1,144 @@
+---
+import { t } from '@mediator/shared';
+import type { Lang } from '@mediator/shared';
+import heroScreen from '../assets/phone.png';
+import freedomFavicon from '../assets/freedom.png';
+import tengeIcon from '../assets/tenge.png';
+import notificationImg from '../assets/noti.png';
+import notificationImgKk from '../assets/notiKaz.png';
+
+interface Props {
+  lang: Lang;
+  webUrl?: string;
+}
+
+const { lang, webUrl = 'http://localhost:3001' } = Astro.props;
+
+const banks = [
+  { name: 'Halyk Bank', favicon: 'https://www.google.com/s2/favicons?domain=halykbank.kz&sz=64' },
+  { name: 'Kaspi Bank', favicon: 'https://www.google.com/s2/favicons?domain=kaspi.kz&sz=64' },
+  { name: 'Forte Bank', favicon: 'https://www.google.com/s2/favicons?domain=forte.kz&sz=64' },
+  { name: 'Jusan Bank', favicon: 'https://www.google.com/s2/favicons?domain=jusan.kz&sz=64' },
+  { name: 'Bereke Bank', favicon: 'https://www.google.com/s2/favicons?domain=berekebank.kz&sz=64' },
+  { name: 'Freedom Bank', favicon: freedomFavicon.src },
+  { name: 'Евразийский', favicon: 'https://www.google.com/s2/favicons?domain=eubank.kz&sz=64' },
+  { name: 'Bank RBK', favicon: 'https://www.google.com/s2/favicons?domain=bankrbk.kz&sz=64' },
+  { name: 'Altyn Bank', favicon: 'https://www.google.com/s2/favicons?domain=altynbank.kz&sz=64' },
+  { name: 'Home Credit', favicon: 'https://www.google.com/s2/favicons?domain=homecredit.kz&sz=64' },
+  { name: 'ЦентрКредит', favicon: 'https://www.google.com/s2/favicons?domain=bcc.kz&sz=64' },
+  { name: 'МФО / МКО', favicon: tengeIcon.src },
+];
+
+const stats = [
+  { value: t('statArrestsValue', lang), label: t('statArrestsLabel', lang), icon: 'shield' },
+  { value: t('statDaysValue', lang), label: t('statDaysLabel', lang), icon: 'clock' },
+  { value: t('statSuccessValue', lang), label: t('statSuccessLabel', lang), icon: 'users' },
+];
+
+const notifSrc = lang === 'kz' ? notificationImgKk.src : notificationImg.src;
+---
+
+<section id="hero" class="relative pt-16 overflow-hidden">
+  <div class="bg-gradient-to-b from-accent/5 via-accent/[0.02] to-background">
+    <div class="container mx-auto px-4 pt-16 pb-10 md:pt-24 md:pb-14">
+      <div class="max-w-3xl mx-auto text-center space-y-5">
+        <span class="inline-flex items-center gap-2 bg-accent/10 text-accent px-6 py-2.5 rounded-full text-base md:text-lg font-medium animate-fade-in">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+          {t('heroBadge', lang)}
+        </span>
+
+        <h1
+          class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground leading-tight tracking-tight animate-fade-up"
+          style="animation-delay: 0.1s"
+        >
+          {t('heroTitle1', lang)}{' '}
+          <span class="text-accent">{t('heroTitleAccent', lang)}</span>
+          <br class="hidden sm:block" /> {t('heroTitle2', lang)}
+        </h1>
+
+        <p
+          class="text-muted-foreground text-base md:text-lg max-w-xl mx-auto leading-relaxed animate-fade-up"
+          style="animation-delay: 0.2s"
+        >
+          {t('heroDesc', lang)}
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2 animate-fade-up" style="animation-delay: 0.3s">
+          <a
+            href={`${webUrl}?action=modal`}
+            class="group inline-flex items-center justify-center rounded-xl text-sm font-semibold px-6 py-3 bg-accent text-white hover:bg-accent/90 transition-all hover:scale-105 shadow-lg"
+          >
+            {t('heroBtn', lang)}
+            <svg xmlns="http://www.w3.org/2000/svg" class="ml-1 w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a
+            href="#process"
+            class="inline-flex items-center justify-center rounded-xl text-sm font-semibold px-6 py-3 border border-border bg-background text-foreground hover:scale-105 transition-transform duration-200"
+          >
+            {t('heroBtnHow', lang)}
+          </a>
+        </div>
+      </div>
+
+      <div class="phone-wrap relative max-w-md mx-auto mt-10">
+        <img
+          src={heroScreen.src}
+          alt="iPhone"
+          class="w-full rounded-2xl shadow-2xl shadow-accent/10 border border-border/30 relative z-10"
+        />
+        <div class="phone-screen absolute z-20 overflow-hidden pointer-events-none">
+          <img
+            src={notifSrc}
+            alt={t('heroImgAlt', lang)}
+            class="hero-notif absolute left-1/2"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto mt-12 animate-fade-up" style="animation-delay: 0.4s">
+        {stats.map((s, i) => (
+          <div class="text-center animate-float" style={`animation-delay: ${i * 0.3}s`}>
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-accent/10 text-accent mb-2">
+              {s.icon === 'shield' && (
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+              )}
+              {s.icon === 'clock' && (
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              )}
+              {s.icon === 'users' && (
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              )}
+            </div>
+            <p class="text-xl md:text-2xl font-bold text-foreground">{s.value}</p>
+            <p class="text-xs text-muted-foreground">{s.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="border-t border-border/50 bg-background/60 backdrop-blur-sm overflow-hidden">
+      <div class="py-5">
+        <p class="text-xs text-muted-foreground text-center mb-4 uppercase tracking-wider">
+          {t('banksBanner', lang)}
+        </p>
+        <div class="relative">
+          <div class="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
+          <div class="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
+          <div class="flex animate-marquee w-max">
+            {[...banks, ...banks].map((bank, i) => (
+              <div class="flex items-center gap-2.5 px-5 shrink-0">
+                <img
+                  src={bank.favicon}
+                  alt={bank.name}
+                  class="w-8 h-8 rounded-lg object-contain bg-card shadow-sm border border-border/50 p-0.5"
+                  loading="lazy"
+                />
+                <span class="text-sm font-medium text-muted-foreground whitespace-nowrap">{bank.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
