@@ -106,7 +106,8 @@ app.post('/lead', leadLimiter, async (req, res) => {
     await sendTelegram(lines.join('\n'));
     res.json({ status: 'ok' });
   } catch (err) {
-    res.status(500).json({ status: 'error', message: err.message });
+    console.error('Telegram send error:', err);
+    res.status(500).json({ status: 'error', message: 'Notification service error' });
   }
 });
 

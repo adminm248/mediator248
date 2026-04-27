@@ -1,14 +1,14 @@
 const { chromium } = require('playwright');
 
 async function getDebtorInfo(iin, fio = '') {
-  const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
-  });
-  const page = await context.newPage();
-  page.setDefaultTimeout(30000);
-
+  let browser;
   try {
+    browser = await chromium.launch({ headless: true });
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(30000);
     await page.goto('https://aisoip.adilet.gov.kz/debtors');
     await page.waitForLoadState('networkidle');
 
@@ -146,7 +146,7 @@ async function getDebtorInfo(iin, fio = '') {
   } catch (err) {
     return { status: 'error', message: err.message };
   } finally {
-    await browser.close();
+    if (browser) await browser.close();
   }
 }
 

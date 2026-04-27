@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const API_BASE = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
+const API_BASE = process.env.API_URL ?? "http://localhost:3000";
 
 export async function GET(req: NextRequest) {
   const iin = req.nextUrl.searchParams.get("iin");
@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const upstream = await fetch(`${API_BASE}/debtor?iin=${encodeURIComponent(iin)}`, {
+    const upstream = await fetch(`${API_BASE}/debtor?${req.nextUrl.searchParams.toString()}`, {
       headers: { "Content-Type": "application/json" },
     });
     const data = await upstream.json();
