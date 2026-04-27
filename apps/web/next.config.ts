@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
       { source: "/api/:path*", destination: `${API_URL}/:path*` },
     ];
   },
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "www.google.com", pathname: "/s2/favicons**" },
+    ],
+  },
 };
 
 export default nextConfig;

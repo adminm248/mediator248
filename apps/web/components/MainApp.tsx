@@ -5,40 +5,56 @@ import { useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import ModalForm from "@/components/ModalForm";
 import CheckDebtorModal from "@/components/CheckDebtorModal";
+import HeroSection from "@/components/landing/HeroSection";
+import PsychBlock from "@/components/landing/PsychBlock";
+import AboutPlatform from "@/components/landing/AboutPlatform";
+import WhyChooseUs from "@/components/landing/WhyChooseUs";
+import HowItWorks from "@/components/landing/HowItWorks";
+import MidCTA from "@/components/landing/MidCTA";
+import Reviews from "@/components/landing/Reviews";
+import TariffBlock from "@/components/landing/TariffBlock";
+import FAQSection from "@/components/landing/FAQSection";
+import FinalCTA from "@/components/landing/FinalCTA";
+import Footer from "@/components/landing/Footer";
 
 export default function MainApp() {
   const [modalOpen, setModalOpen] = useState(false);
   const [checkOpen, setCheckOpen] = useState(false);
+  const [modalSource, setModalSource] = useState<string | undefined>(undefined);
   const searchParams = useSearchParams();
 
   useEffect(() => {
     const action = searchParams.get("action");
+    const src = searchParams.get("src") ?? undefined;
     if (action === "debtor") setCheckOpen(true);
-    else if (action === "modal" || action === "consult") setModalOpen(true);
+    else if (action === "modal" || action === "consult") {
+      setModalSource(src);
+      setModalOpen(true);
+    }
   }, [searchParams]);
+
+  const openModal = (src?: string) => {
+    setModalSource(src);
+    setModalOpen(true);
+  };
 
   return (
     <>
-      <Header onOpenModal={() => setModalOpen(true)} />
-      <main className="pt-16 min-h-screen flex flex-col items-center justify-center gap-4">
-        <h1 className="text-2xl font-bold text-foreground">Mediator248 — Web App</h1>
-        <p className="text-muted-foreground text-sm">Интерактивные компоненты</p>
-        <div className="flex gap-3">
-          <button
-            onClick={() => setModalOpen(true)}
-            className="px-4 py-2 rounded-md bg-cta text-cta-foreground text-sm font-semibold hover:bg-cta/90"
-          >
-            Получить консультацию
-          </button>
-          <button
-            onClick={() => setCheckOpen(true)}
-            className="px-4 py-2 rounded-md border border-border text-sm font-medium hover:bg-muted"
-          >
-            Проверить долги
-          </button>
-        </div>
+      <Header onOpenModal={() => openModal()} />
+      <main className="min-h-screen">
+        <HeroSection onOpenModal={() => openModal()} />
+        <PsychBlock />
+        <AboutPlatform />
+        <WhyChooseUs />
+        <HowItWorks />
+        <MidCTA onOpenDebtor={() => setCheckOpen(true)} />
+        <Reviews />
+        <TariffBlock onOpenModal={openModal} />
+        <FAQSection />
+        <FinalCTA onOpenModal={openModal} />
       </main>
-      <ModalForm open={modalOpen} onOpenChange={setModalOpen} target="web" />
+      <Footer />
+      <ModalForm open={modalOpen} onOpenChange={setModalOpen} target={modalSource ?? "web"} />
       <CheckDebtorModal open={checkOpen} onOpenChange={setCheckOpen} />
     </>
   );

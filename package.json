@@ -2,10 +2,9 @@
   "name": "mediator-monorepo",
   "private": true,
   "scripts": {
-    "dev": "pnpm --parallel -r dev",
-    "build": "pnpm -r build",
+    "dev": "pnpm --parallel --filter @mediator/api --filter @mediator/web dev",
+    "build": "pnpm --filter @mediator/api --filter @mediator/web build",
     "api": "pnpm --filter @mediator/api dev",
-    "web": "pnpm --filter @mediator/web dev",
-    "landing": "pnpm --filter @mediator/landing dev"
+    "web": "pnpm --filter @mediator/web dev"
   }
 }

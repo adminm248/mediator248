@@ -1,6 +1,6 @@
 # mediator-monorepo
 
-Монорепо из трёх воркспейсов: Astro (лендинг/SEO), Next.js (динамика/формы), Express API (парсер AISOP + Telegram лиды).
+Монорепо из двух воркспейсов: Next.js (лендинг + интерактивные компоненты), Express API (парсер AISOP + Telegram лиды).
 
 ## Структура
 
@@ -8,8 +8,7 @@
 mediator_monorepo/
 ├── apps/
 │   ├── api/        Express — AISOP парсер, Telegram лиды (порт 3000)
-│   ├── web/        Next.js — интерактивные компоненты, /api proxy (порт 3001)
-│   └── landing/    Astro — SEO лендинг, статика (порт 4321)
+│   └── web/        Next.js — лендинг + интерактивные компоненты (порт 3001)
 ├── packages/
 │   └── shared/     Общие типы и i18n (ru/kz)
 ├── .env.example
@@ -35,19 +34,17 @@ pnpm install
 # Установить браузеры для Playwright
 pnpm --filter @mediator/api exec playwright install chromium
 
-# Создать .env файлы для каждого приложения
+# Создать .env файлы
 cp .env.example apps/api/.env
 cp .env.example apps/web/.env.local
-cp .env.example apps/landing/.env
 # Заполнить реальными значениями
 
-# Запустить все три сервиса одновременно
+# Запустить оба сервиса одновременно
 pnpm dev
 
 # Или по отдельности
 pnpm api      # только API (порт 3000)
 pnpm web      # только Next.js (порт 3001)
-pnpm landing  # только Astro (порт 4321)
 
 # Сборка продакшена
 pnpm build
@@ -61,9 +58,19 @@ pnpm build
 | `apps/api/.env` | `TELEGRAM_BOT_TOKEN` | Токен Telegram-бота для лидов |
 | `apps/api/.env` | `TELEGRAM_CHAT_IDS` | ID чатов через запятую |
 | `apps/web/.env.local` | `API_URL` | URL Express API (серверная переменная, без NEXT_PUBLIC_) |
-| `apps/web/.env.local` | `NEXT_PUBLIC_LANDING_URL` | URL Astro лендинга |
-| `apps/web/.env.local` | `NEXT_PUBLIC_SHEETS_WEBAPP_URL` | Google Sheets webhook URL (устаревший, лиды теперь через `/api/lead`) |
-| `apps/landing/.env` | `PUBLIC_WEB_URL` | URL Next.js приложения — **обязательно**, сборка упадёт без него |
+
+## Роуты Next.js (порт 3001)
+
+| Путь | Описание |
+|------|----------|
+| `/` | RU лендинг |
+| `/kz` | KZ лендинг (казахский язык) |
+| `/offer` | Публичная оферта |
+| `/privacy` | Политика конфиденциальности |
+| `/terms` | Пользовательское соглашение |
+| `?action=modal` | Открыть форму заявки |
+| `?action=debtor` | Открыть форму проверки долгов |
+| `?action=consult` | Открыть форму консультации |
 
 ## API эндпоинты (порт 3000)
 
@@ -75,8 +82,7 @@ pnpm build
 
 ## Архитектура
 
-- Astro лендинг — витрина/SEO, все CTA-кнопки ведут на Next.js
-- Next.js — интерактивные модалки (форма заявки, проверка должника), проксирует `/api/*` до Express
+- Next.js — лендинг (SEO, ru/kz), модальные окна (форма заявки, проверка должника), проксирует `/api/*` до Express
 - Express API — парсит AISOP через Playwright, отправляет лиды в Telegram
 - `@mediator/shared` — общие TypeScript типы и функция `t(key, lang)` для ru/kz локализации
 
@@ -87,9 +93,6 @@ pnpm build
 curl http://localhost:3000/health
 # => { "status": "ok" }
 
-# Через Next.js proxy
+# Next.js через proxy
 curl "http://localhost:3001/api/debtor?iin=test"
-
-# Astro HTML с секциями
-curl -s http://localhost:4321 | grep -c "<section"
 ```
