@@ -55,7 +55,7 @@ export default function AboutPlatform() {
             </div>
 
             <div className="mt-2 space-y-2">
-              <Image src="/logo2.svg" alt="Ассоциация медиаторов РК" width={600} height={120} className="w-full h-16 object-contain object-left" />
+              <Image src="/logo2.svg" alt="Ассоциация медиаторов РК" width={600} height={120} className="w-full h-12 object-contain object-left" />
               <a
                 href="https://mediator.kz/reestr/professionalnye-mediatory"
                 target="_blank"
