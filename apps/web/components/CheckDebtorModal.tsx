@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Search, ArrowRight, CheckCircle } from "lucide-react";
+import { Search, ArrowRight, CheckCircle } from "lucide-react";
 import { useLang } from "@/app/i18n/LanguageContext";
 import type { DebtorResult } from "@mediator/shared";
 
@@ -25,6 +25,7 @@ const CheckDebtorModal = ({ open, onOpenChange }: CheckDebtorModalProps) => {
   const [phoneDigits, setPhoneDigits] = useState("");
   const [consent, setConsent] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [results, setResults] = useState<DebtorResult[]>([]);
   const [selectedIdxs, setSelectedIdxs] = useState<number[]>([]);
   const [error, setError] = useState("");
@@ -33,17 +34,33 @@ const CheckDebtorModal = ({ open, onOpenChange }: CheckDebtorModalProps) => {
   const handleCheck = async () => {
     if (iin.length < 12) return;
     setLoading(true);
+    setProgress(0);
     setError("");
+
+    // Равномерно ~1% каждые 300ms, максимум 99
+    let current = 0;
+    const tick = setInterval(() => {
+      current = Math.min(current + 1, 99);
+      setProgress(current);
+    }, 300);
+
     try {
       const res = await fetch(`/api/debtor?iin=${iin}`);
       if (!res.ok) throw new Error("API error");
       const data = await res.json();
-      setResults(data.results ?? []);
-      setStep(2);
+      clearInterval(tick);
+      setProgress(100);
+      setTimeout(() => {
+        setResults(data.results ?? []);
+        setStep(2);
+        setLoading(false);
+        setProgress(0);
+      }, 400);
     } catch {
-      setError("Не удалось получить данные. Попробуйте позже.");
-    } finally {
+      clearInterval(tick);
+      setProgress(0);
       setLoading(false);
+      setError("Не удалось получить данные. Попробуйте позже.");
     }
   };
 
@@ -132,8 +149,14 @@ const CheckDebtorModal = ({ open, onOpenChange }: CheckDebtorModalProps) => {
 
         {loading && (
           <div className="flex flex-col items-center justify-center space-y-4 py-10">
-            <Loader2 className="h-10 w-10 text-accent animate-spin" />
             <p className="text-sm text-muted-foreground">{t("debtorSearching")}</p>
+            <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
+              <div
+                className="h-2 rounded-full bg-accent transition-all duration-300 ease-out"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">{Math.round(progress)}%</p>
           </div>
         )}
 
