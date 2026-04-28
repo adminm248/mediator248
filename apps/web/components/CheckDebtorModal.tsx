@@ -228,6 +228,7 @@ const CheckDebtorModal = ({ open, onOpenChange }: CheckDebtorModalProps) => {
                                 <Checkbox
                                   checked={isSelected}
                                   onCheckedChange={() => toggleIdx(idx)}
+                                  onClick={(e) => e.stopPropagation()}
                                 />
                               )}
                             </td>
