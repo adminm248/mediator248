@@ -22,11 +22,11 @@ interface CheckDebtorModalProps {
 const CheckDebtorModal = ({ open, onOpenChange }: CheckDebtorModalProps) => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [iin, setIin] = useState("");
-  const [phone, setPhone] = useState("");
-  const [consent, setConsent] = useState(false);
+  const [phoneDigits, setPhoneDigits] = useState("");
+  const [consent, setConsent] = useState(true);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<DebtorResult[]>([]);
-  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [selectedIdxs, setSelectedIdxs] = useState<number[]>([]);
   const [error, setError] = useState("");
   const { t } = useLang();
 
@@ -47,15 +47,35 @@ const CheckDebtorModal = ({ open, onOpenChange }: CheckDebtorModalProps) => {
     }
   };
 
+  const toggleIdx = (idx: number) => {
+    setSelectedIdxs((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+    );
+  };
+
+  const formatPhone = (digits: string) => {
+    const d = digits.slice(0, 10);
+    if (d.length === 0) return "";
+    let f = "+7 (";
+    f += d.slice(0, 3);
+    if (d.length > 3) f += ") " + d.slice(3, 6);
+    if (d.length > 6) f += "-" + d.slice(6, 8);
+    if (d.length > 8) f += "-" + d.slice(8, 10);
+    return f;
+  };
+
+  const isNotarialAuthority = (authority: string) =>
+    authority.toLowerCase().startsWith("нотариальная палата");
+
   const handleSubmitLead = async () => {
-    if (!phone) return;
+    if (phoneDigits.length < 10) return;
     setLoading(true);
-    const selected = selectedIdx !== null ? results[selectedIdx] : null;
+    const selected = selectedIdxs.length > 0 ? results[selectedIdxs[0]] : null;
     try {
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ iin, fio: selected?.debtor ?? "", phone }),
+        body: JSON.stringify({ iin, fio: selected?.debtor ?? "", phone: formatPhone(phoneDigits) }),
       });
       if (!res.ok) throw new Error("server error");
       setStep(4);
@@ -72,18 +92,20 @@ const CheckDebtorModal = ({ open, onOpenChange }: CheckDebtorModalProps) => {
       setTimeout(() => {
         setStep(1);
         setIin("");
-        setPhone("");
-        setConsent(false);
+        setPhoneDigits("");
+        setConsent(true);
         setResults([]);
-        setSelectedIdx(null);
+        setSelectedIdxs([]);
         setError("");
       }, 300);
   };
 
-  const getDocNumber = (result: DebtorResult) =>
-    result.details[0]?.[
-      "Номер исполнительного производства и дата возбуждения"
-    ]?.split(" ")[0] ?? "—";
+  const getDocNumber = (result: DebtorResult) => {
+    const raw = result.details[0]?.["Номер исполнительного производства и дата возбуждения"];
+    if (!raw) return "—";
+    const parts = raw.trim().split(" ");
+    return parts.length > 1 ? parts.slice(0, -1).join(" ") : parts[0];
+  };
 
   const getAmount = (result: DebtorResult) => {
     const raw = result.details[0]?.["Сумма взысканий"];
@@ -167,31 +189,37 @@ const CheckDebtorModal = ({ open, onOpenChange }: CheckDebtorModalProps) => {
                       </tr>
                     </thead>
                     <tbody>
-                      {results.map((doc, idx) => (
-                        <tr
-                          key={idx}
-                          className={`border-b border-border/50 last:border-0 cursor-pointer transition-colors ${
-                            selectedIdx === idx ? "bg-accent/10" : "hover:bg-muted/30"
-                          }`}
-                          onClick={() => setSelectedIdx(idx)}
-                        >
-                          <td className="p-2.5">
-                            <Checkbox
-                              checked={selectedIdx === idx}
-                              onCheckedChange={() => setSelectedIdx(idx)}
-                            />
-                          </td>
-                          <td className="p-2.5 font-medium text-foreground">
-                            {getDocNumber(doc)}
-                          </td>
-                          <td className="p-2.5 text-muted-foreground hidden sm:table-cell">
-                            {doc.authority}
-                          </td>
-                          <td className="p-2.5 text-right font-medium text-foreground whitespace-nowrap">
-                            {getAmount(doc)}
-                          </td>
-                        </tr>
-                      ))}
+                      {results.map((doc, idx) => {
+                        const hasCheckbox = isNotarialAuthority(doc.authority);
+                        const isSelected = selectedIdxs.includes(idx);
+                        return (
+                          <tr
+                            key={idx}
+                            className={`border-b border-border/50 last:border-0 transition-colors ${
+                              hasCheckbox ? "cursor-pointer" : ""
+                            } ${isSelected ? "bg-accent/10" : hasCheckbox ? "hover:bg-muted/30" : ""}`}
+                            onClick={() => hasCheckbox && toggleIdx(idx)}
+                          >
+                            <td className="p-2.5 w-8">
+                              {hasCheckbox && (
+                                <Checkbox
+                                  checked={isSelected}
+                                  onCheckedChange={() => toggleIdx(idx)}
+                                />
+                              )}
+                            </td>
+                            <td className="p-2.5 font-medium text-foreground">
+                              {getDocNumber(doc)}
+                            </td>
+                            <td className="p-2.5 text-muted-foreground hidden sm:table-cell">
+                              {doc.authority}
+                            </td>
+                            <td className="p-2.5 text-right font-medium text-foreground whitespace-nowrap">
+                              {getAmount(doc)}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -201,7 +229,7 @@ const CheckDebtorModal = ({ open, onOpenChange }: CheckDebtorModalProps) => {
             <Button
               variant="accent"
               className="w-full"
-              disabled={selectedIdx === null}
+              disabled={selectedIdxs.length === 0}
               onClick={() => setStep(3)}
             >
               {t("debtorRemoveArrest")}
@@ -215,20 +243,20 @@ const CheckDebtorModal = ({ open, onOpenChange }: CheckDebtorModalProps) => {
             <p className="text-sm text-muted-foreground">{t("debtorPhoneDesc")}</p>
             <Input
               placeholder="+7 (___) ___-__-__"
-              value={phone}
-              onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, "");
-                const local = digits.startsWith("7") ? digits.slice(1) : digits;
-                const d = local.slice(0, 10);
-                let formatted = "+7";
-                if (d.length > 0) formatted += " (" + d.slice(0, 3);
-                if (d.length >= 3) formatted += ") " + d.slice(3, 6);
-                if (d.length >= 6) formatted += "-" + d.slice(6, 8);
-                if (d.length >= 8) formatted += "-" + d.slice(8, 10);
-                setPhone(formatted);
+              value={formatPhone(phoneDigits)}
+              onKeyDown={(e) => {
+                if (e.key === "Backspace") {
+                  e.preventDefault();
+                  setPhoneDigits((d) => d.slice(0, -1));
+                } else if (/^\d$/.test(e.key) && phoneDigits.length < 10) {
+                  e.preventDefault();
+                  setPhoneDigits((d) => d + e.key);
+                }
               }}
+              onChange={() => {}}
               type="tel"
               inputMode="numeric"
+              readOnly={false}
             />
             <div
               className="flex items-start gap-2 cursor-pointer"
@@ -252,7 +280,7 @@ const CheckDebtorModal = ({ open, onOpenChange }: CheckDebtorModalProps) => {
               variant="accent"
               className="w-full"
               onClick={handleSubmitLead}
-              disabled={phone.replace(/\D/g, "").length < 11 || !consent}
+              disabled={phoneDigits.length < 10 || !consent}
             >
               {t("debtorConfirm")}
             </Button>

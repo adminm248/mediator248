@@ -40,18 +40,18 @@ export default function MainApp() {
 
   return (
     <>
-      <Header onOpenModal={() => openModal()} />
+      <Header onOpenModal={() => setCheckOpen(true)} />
       <main className="min-h-screen">
-        <HeroSection onOpenModal={() => openModal()} />
+        <HeroSection onOpenModal={() => setCheckOpen(true)} />
         <PsychBlock />
         <AboutPlatform />
         <WhyChooseUs />
         <HowItWorks />
         <MidCTA onOpenDebtor={() => setCheckOpen(true)} />
         <Reviews />
-        <TariffBlock onOpenModal={openModal} />
+        <TariffBlock onOpenModal={() => setCheckOpen(true)} />
         <FAQSection />
-        <FinalCTA onOpenModal={openModal} />
+        <FinalCTA onOpenModal={() => setCheckOpen(true)} />
       </main>
       <Footer />
       <ModalForm open={modalOpen} onOpenChange={setModalOpen} target={modalSource ?? "web"} />

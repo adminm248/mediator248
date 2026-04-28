@@ -97,10 +97,12 @@ app.post('/lead', leadLimiter, async (req, res) => {
     return res.status(500).json({ status: 'error', message: 'Telegram not configured' });
   }
 
+  const now = new Date().toLocaleString('ru-RU', { timeZone: 'Asia/Almaty', hour12: false });
   const lines = ['<b>Новая заявка</b>'];
   if (fio)   lines.push(`👤 ФИО: ${escapeHtml(fio)}`);
   if (iin)   lines.push(`🪪 ИИН: ${escapeHtml(iin)}`);
   if (phone) lines.push(`📞 Телефон: ${escapeHtml(phone)}`);
+  lines.push(`🕐 Время: ${escapeHtml(now)} (Алматы)`);
 
   try {
     await sendTelegram(lines.join('\n'));

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useLang } from "@/app/i18n/LanguageContext";
 
 export default function AboutPlatform() {
@@ -51,6 +52,21 @@ export default function AboutPlatform() {
                   <span className="text-xs text-foreground font-medium leading-snug self-center">{h.text}</span>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-2 space-y-2">
+              <Image src="/logo2.svg" alt="Ассоциация медиаторов РК" width={600} height={120} className="w-full h-16 object-contain object-left" />
+              <a
+                href="https://mediator.kz/reestr/professionalnye-mediatory"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-3 hover:bg-accent/5 hover:border-accent/50 transition-colors group"
+              >
+                <span className="text-xs text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
+                  Проверить в реестре ассоциации медиаторов Республики Казахстан
+                </span>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-muted-foreground shrink-0 group-hover:text-accent transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              </a>
             </div>
           </div>
         </div>
